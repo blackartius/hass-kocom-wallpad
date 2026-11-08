@@ -663,7 +663,9 @@ class KocomController:
                 sub_type=SubType.NONE,
             )
             attribute = {"device_class": BinarySensorDeviceClass.MOTION}
-            state = frame.command == 0x04
+            # Some 2016 wallpads always send cmd 0x04 and put the state in payload[0]
+            # (01 = motion, 00 = clear), so cmd alone would stay on forever.
+            state = frame.payload[0] == 0x01
             dev = DeviceState(
                 key=key,
                 platform=Platform.BINARY_SENSOR,
