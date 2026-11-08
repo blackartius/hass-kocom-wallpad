@@ -995,6 +995,11 @@ class KocomController:
             if (preset_mode := kwargs.get("preset_mode")) is not None:
                 data[1] = REV_VENT_PRESET_MAP[preset_mode]
         else:
+            # The wallpad itself sends 11 01 40 (ventilation mode, lowest speed) to turn on
+            # and 00 01 00 to turn off; zero mode/speed does not start the fan here.
+            self._seed_from_report(key, data, (1, 2))
+            data[1] = data[1] or 0x01
+            data[2] = (data[2] or 0x40) if action == "turn_on" else 0x00
             data[0] = 0x11 if action == "turn_on" else 0x00
         return data
 
