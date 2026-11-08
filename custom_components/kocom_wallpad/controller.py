@@ -335,7 +335,8 @@ class KocomController:
 
     def _handle_switch(self, frame: PacketFrame) -> List[DeviceState]:
         states: List[DeviceState] = []
-        if frame.command == 0x00:
+        # Some wallpads (seen on a 2016 install) answer a light query with cmd 0x3a instead of 0x00.
+        if frame.command == 0x00 or (frame.command == 0x3A and frame.packet_type != 0x0D):
             for idx in range(8):
                 key = DeviceKey(
                     device_type=frame.dev_type,
