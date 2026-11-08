@@ -66,6 +66,38 @@ class ProtocolTests(unittest.TestCase):
         self.assertTrue(predicate(state))
 
 
+def _frame(body_hex: str) -> PacketFrame:
+    body = bytes.fromhex(body_hex)
+    return PacketFrame(b"\xaa\x55" + body + bytes([sum(body) % 256]) + b"\r\r")
+
+
+class Wallpad2016Tests(unittest.TestCase):
+    """Frames captured from a Kocom wallpad installed in 2016."""
+
+    def test_light_query_answer_with_cmd_3a_is_a_report(self) -> None:
+        controller = KocomController(SimpleNamespace())
+        states = controller._handle_switch(_frame("30bc0001000e003a0000000000000000"))
+        self.assertTrue(states)
+        self.assertFalse(states[0].state)
+
+    def test_light_ack_with_cmd_3a_is_not_a_report(self) -> None:
+        controller = KocomController(SimpleNamespace())
+        self.assertFalse(controller._handle_switch(_frame("30dc000e0001003a0000000000000000")))
+
+    def test_door_motion_reads_payload(self) -> None:
+        controller = KocomController(SimpleNamespace())
+        self.assertTrue(controller._handle_motion(_frame("30bc0001006000040100000000000000")).state)
+        self.assertFalse(controller._handle_motion(_frame("30bc0001006000040000000000000000")).state)
+
+    def test_ventilation_on_and_off_match_the_wallpad(self) -> None:
+        controller = KocomController(SimpleNamespace())
+        key = DeviceKey(DeviceType.VENTILATION, 0, 0, SubType.NONE)
+        on, _p, _t = controller.generate_command(key, "turn_on")
+        off, _p, _t = controller.generate_command(key, "turn_off")
+        self.assertEqual(bytes.fromhex("110140"), on[10:13])
+        self.assertEqual(bytes.fromhex("000100"), off[10:13])
+
+
 class TransportTests(unittest.IsolatedAsyncioTestCase):
     async def test_real_tcp_round_trip(self) -> None:
         done = asyncio.Event()
