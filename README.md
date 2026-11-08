@@ -1,6 +1,25 @@
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zacala1&repository=hass-kocom-wallpad&category=Integration)
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://my.home-assistant.io/redirect/hacs_repository/?owner=blackartius&repository=hass-kocom-wallpad&category=Integration)
 
 # Kocom Wallpad for Home Assistant
+
+## 이 포크에 대해
+
+[zacala1/hass-kocom-wallpad](https://github.com/zacala1/hass-kocom-wallpad)를 그대로 따라가면서,
+2016년에 설치된 코콤 월패드에서 원본과 다르게 동작한 부분 세 가지만 고쳐 쓰는 포크입니다.
+
+- **조명** — 조명 조회에 cmd `0x00`이 아니라 `0x3a`로 답합니다. 원본은 `0x00`만 상태 보고로 받아서
+  일부 조명의 상태가 갱신되지 않았습니다.
+- **현관 움직임** — cmd는 늘 `0x04`이고 감지 여부는 payload 첫 바이트에 들어옵니다(`01` 감지, `00` 없음).
+  원본은 cmd만 봐서 한 번 감지되면 계속 감지 상태로 남았습니다.
+- **환기** — 월패드는 켤 때 `11 01 40`(환기 모드, 최저 풍량), 끌 때 `00 01 00`을 보냅니다.
+  원본처럼 모드와 풍량을 0으로 보내면 켜지지 않았습니다.
+
+다른 기종에서는 확인하지 않았습니다. 같은 증상이 없다면 원본을 쓰는 편이 낫습니다.
+위 세 가지 말고는 원본과 같으므로 아래 설명은 원본 README 그대로입니다.
+
+HACS에서 사용자 저장소로 `https://github.com/blackartius/hass-kocom-wallpad`(유형: Integration)를 추가해 설치합니다.
+
+---
 
 코콤 월패드의 RS-485 통신을 Home Assistant에 연결하는 커스텀 통합입니다.
 EW11 같은 TCP 변환기 또는 HA에서 접근 가능한 시리얼 장치로 월패드 패킷을 받아

@@ -2,12 +2,13 @@
     "domain": "kocom_wallpad",
     "name": "Kocom Wallpad",
     "codeowners": [
-        "@zacala1"
+        "@zacala1",
+        "@blackartius"
     ],
     "config_flow": true,
-    "documentation": "https://github.com/zacala1/hass-kocom-wallpad",
+    "documentation": "https://github.com/blackartius/hass-kocom-wallpad",
     "iot_class": "local_push",
-    "issue_tracker": "https://github.com/zacala1/hass-kocom-wallpad/issues",
+    "issue_tracker": "https://github.com/blackartius/hass-kocom-wallpad/issues",
     "requirements": [
         "serialx>=1.10.0"
     ],
