@@ -400,8 +400,12 @@ class KocomController:
                 ),
             }
             if target_temp != 0 and current_temp != 0:
+                # While away the thermostat reports its away display value (10 on
+                # some wallpads), not the user's setpoint, so only remember the
+                # target from normal heating reports.
                 if (
                     havc_mode == HVACMode.HEAT
+                    and preset_mode == PRESET_NONE
                     and self._device_storage.get(f"{key.unique_id}_thermo_target")
                     != target_temp
                 ):
@@ -1019,6 +1023,12 @@ class KocomController:
             tt = kwargs["target_temp"]
             data[0] = 0x00 if kwargs.get("hvac_mode") == HVACMode.OFF else 0x11
             data[2] = int(tt)
+        if action != "set_temperature" and data[1] == 0x00:
+            # Leaving away: the last report holds the away display value, and
+            # echoing it would overwrite the setpoint. Send the remembered one.
+            saved = self._device_storage.get(f"{key.unique_id}_thermo_target")
+            if saved:
+                data[2] = int(saved)
         return data
 
     def _generate_airconditioner(

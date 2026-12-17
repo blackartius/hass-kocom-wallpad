@@ -97,6 +97,29 @@ class Wallpad2016Tests(unittest.TestCase):
         self.assertEqual(bytes.fromhex("110140"), on[10:13])
         self.assertEqual(bytes.fromhex("000100"), off[10:13])
 
+    # Room thermostat report while away: heat, away, display 10, water 60, room 22.
+    AWAY_REPORT = "30bc00010036030011010a3c16000001"
+
+    def test_away_report_keeps_the_saved_setpoint(self) -> None:
+        controller = KocomController(SimpleNamespace())
+        key = DeviceKey(DeviceType.THERMOSTAT, 3, 0, SubType.NONE)
+        controller._device_storage[f"{key.unique_id}_thermo_target"] = 23.0
+        states = controller._handle_thermostat(_frame(self.AWAY_REPORT))
+        self.assertEqual(10.0, states[0].state["target_temp"])
+        self.assertEqual(23.0, controller._device_storage[f"{key.unique_id}_thermo_target"])
+
+    def test_leaving_away_sends_the_saved_setpoint(self) -> None:
+        report = _frame(self.AWAY_REPORT)
+        known = SimpleNamespace(_packet=report.raw)
+        gateway = SimpleNamespace(registry=SimpleNamespace(get=lambda _key: known))
+        controller = KocomController(gateway)
+        key = DeviceKey(DeviceType.THERMOSTAT, 3, 0, SubType.NONE)
+        controller._device_storage[f"{key.unique_id}_thermo_target"] = 23.0
+        heat, _p, _t = controller.generate_command(key, "set_preset", preset_mode="none")
+        away, _p, _t = controller.generate_command(key, "set_preset", preset_mode="away")
+        self.assertEqual(bytes.fromhex("110017"), heat[10:13])
+        self.assertEqual(bytes.fromhex("11010a"), away[10:13])
+
 
 class TransportTests(unittest.IsolatedAsyncioTestCase):
     async def test_real_tcp_round_trip(self) -> None:
